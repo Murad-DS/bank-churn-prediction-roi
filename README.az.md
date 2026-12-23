@@ -2,6 +2,8 @@
 
 # Bank Müştəri Axınının Proqnozlaşdırılması və Saxlama ROI-si
 
+**Canlı Demo:** [İnteraktiv Streamlit panelini açın](https://bank-churn-prediction-murad-raiz.streamlit.app/)
+
 Bu layihə bankın kredit kartı müştərilərindən hansılarının xidmətdən ayrılma (churn) ehtimalının yüksək olduğunu proqnozlaşdırır, SHAP vasitəsilə hər bir proqnozun əsas səbəblərini izah edir və müştəri saxlama kampaniyasının maliyyə baxımından sərfəli olub-olmadığını yoxlayır. Layihədə həmçinin interaktiv Streamlit paneli var: istifadəçi konkret müştərinin riskinə baxa və fərqli büdcə ssenarilərini yoxlaya bilər.
 
 Layihədə Kaggle-dən götürülmüş `BankChurners.csv` məlumat dəsti istifadə olunub (10 127 müştəri, təxminən 16,1% axın).

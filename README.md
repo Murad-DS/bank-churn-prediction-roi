@@ -2,6 +2,8 @@
 
 # Bank Customer Churn Prediction & Retention ROI
 
+**Live Demo:** [Open interactive Streamlit dashboard](https://bank-churn-prediction-murad-raiz.streamlit.app/)
+
 This project predicts which bank credit card customers are likely to leave (churn), explains the main reasons behind each prediction using SHAP, and checks whether a targeted retention campaign actually makes money. It also includes an interactive Streamlit dashboard so non-technical users can explore customer risk and test different campaign budgets.
 
 The dataset is Kaggle's `BankChurners.csv` (10,127 customers, ~16.1% churn rate).
