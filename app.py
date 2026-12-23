@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import hashlib
 import json
+import tempfile
+import urllib.request
 from pathlib import Path
 
 import matplotlib
@@ -22,22 +25,74 @@ from src.preprocessing import (
 )
 
 MODELS_DIR = Path("models")
+RELEASE_BASE_URL = (
+    "https://github.com/Murad-DS/bank-churn-prediction-roi/releases/download/v1.0.0"
+)
+ARTIFACT_SHA256 = {
+    "best_model.joblib": "85afb34fc80306f4e9411d67a9b0a731b8b0a3c488e41623016b1d134a7e9c4e",
+    "train_artifacts.joblib": "8d6fa292aae3790fb1ff285bf8dda8a2d32241c4085c3d9ef6e186dd6e69352b",
+    "evaluation_summary.json": "d982d2e440fa9fa5dfbad9417c88d480ec6c4a57f79cae664146cc603af300ba",
+}
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _resolve_writable_dir(preferred: Path) -> Path:
+    try:
+        preferred.mkdir(parents=True, exist_ok=True)
+        probe = preferred / ".write_test"
+        probe.write_bytes(b"ok")
+        probe.unlink()
+        return preferred
+    except OSError:
+        fallback = Path(tempfile.gettempdir()) / "bank_churn_models"
+        fallback.mkdir(parents=True, exist_ok=True)
+        return fallback
+
+
+def _download_artifact(filename: str, dest: Path) -> None:
+    url = f"{RELEASE_BASE_URL}/{filename}"
+    tmp_path = dest.with_suffix(dest.suffix + ".tmp")
+    try:
+        with urllib.request.urlopen(url, timeout=60) as resp, open(tmp_path, "wb") as out:
+            while chunk := resp.read(1024 * 1024):
+                out.write(chunk)
+        expected = ARTIFACT_SHA256[filename]
+        actual = _sha256_file(tmp_path)
+        if actual != expected:
+            tmp_path.unlink(missing_ok=True)
+            raise RuntimeError(
+                f"SHA-256 mismatch for {filename}: expected {expected}, got {actual}"
+            )
+        tmp_path.replace(dest)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
 
 
 @st.cache_resource
 def load_artifacts(models_dir: str = str(MODELS_DIR)) -> tuple[object, dict, dict]:
     base = Path(models_dir)
-    model_path = base / "best_model.joblib"
-    artifacts_path = base / "train_artifacts.joblib"
-    summary_path = base / "evaluation_summary.json"
+    required = ("best_model.joblib", "train_artifacts.joblib", "evaluation_summary.json")
+    missing = [name for name in required if not (base / name).exists()]
 
-    missing = [p for p in (model_path, artifacts_path, summary_path) if not p.exists()]
     if missing:
-        raise FileNotFoundError(f"Missing model artifacts: {[str(p) for p in missing]}")
+        target_dir = _resolve_writable_dir(base)
+        for name in required:
+            dest = target_dir / name
+            if not dest.exists():
+                _download_artifact(name, dest)
+        base = target_dir
 
-    pipeline = joblib.load(model_path)
-    artifacts = joblib.load(artifacts_path)
-    with open(summary_path, "r", encoding="utf-8") as f:
+    pipeline = joblib.load(base / "best_model.joblib")
+    artifacts = joblib.load(base / "train_artifacts.joblib")
+    with open(base / "evaluation_summary.json", "r", encoding="utf-8") as f:
         summary = json.load(f)
     return pipeline, artifacts, summary
 

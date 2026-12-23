@@ -116,7 +116,8 @@ Model tək bir müştərinin proqnozunu da izah edir, yəni menecer bu müştər
 │   ├── train.py              # Kross-validasiya və modellərin müqayisəsi
 │   └── evaluate.py           # Hədd seçimi və SHAP qrafikləri
 ├── app.py                    # İnteraktiv Streamlit paneli
-├── requirements.txt
+├── requirements.txt          # Tətbiq və təlim kitabxanaları
+├── requirements-dev.txt      # EDA notebook-u üçün əlavə paketlər
 ├── .gitignore
 ├── LICENSE
 ├── README.md                 # İngiliscə sənədləşmə
@@ -136,18 +137,18 @@ Model tək bir müştərinin proqnozunu da izah edir, yəni menecer bu müştər
 
    pip install -r requirements.txt
    ```
-2. `BankChurners.csv` faylını `data/raw/BankChurners.csv` yoluna yerləşdirin.
-3. Addımları ardıcıl işə salın:
+2. **Sürətli demo (Kaggle-dən məlumat yükləmədən):** birbaşa Streamlit panelini işə salın. Əgər `models/` qovluğunda lokal fayllar yoxdursa, tətbiq GitHub Release `v1.0.0`-dan hazır demo fayllarını SHA-256 yoxlaması ilə avtomatik yükləyəcək:
+   ```bash
+   streamlit run app.py
+   ```
+3. **Layihəni sıfırdan işlətmək üçün:** `BankChurners.csv` faylını `data/raw/BankChurners.csv` yoluna yerləşdirin və ardıcıl işə salın:
    ```bash
    python -m src.preprocessing
    python -m src.train
    python -m src.evaluate --offer-cost 50 --churn-loss 500 --save-rate 0.30
    ```
-4. Streamlit tətbiqini açın:
+4. İstəsəniz notebook paketlərini quraşdırıb EDA-nı açın:
    ```bash
-   streamlit run app.py
-   ```
-5. İstəsəniz EDA notebook-unu da aça bilərsiniz:
-   ```bash
+   pip install -r requirements-dev.txt
    jupyter lab notebooks/01_eda.ipynb
    ```

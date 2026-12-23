@@ -116,7 +116,8 @@
 │   ├── train.py              # Кросс-валидация и сравнение моделей
 │   └── evaluate.py           # Подбор порога и графики SHAP
 ├── app.py                    # Интерактивный дашборд на Streamlit
-├── requirements.txt
+├── requirements.txt          # Зависимости приложения и обучения
+├── requirements-dev.txt      # Доп. пакеты для запуска EDA-ноутбука
 ├── .gitignore
 ├── LICENSE
 ├── README.md                 # Документация на английском
@@ -136,18 +137,18 @@
 
    pip install -r requirements.txt
    ```
-2. Положите файл `BankChurners.csv` в папку `data/raw/BankChurners.csv`.
-3. Запустите пайплайн по шагам:
+2. **Быстрое демо (без скачивания датасета с Kaggle):** сразу запустите Streamlit-дашборд. Если локальных файлов в `models/` нет, приложение автоматически скачает предобученные демо-артефакты из GitHub Release `v1.0.0` (с проверкой SHA-256):
+   ```bash
+   streamlit run app.py
+   ```
+3. **Полный перезапуск пайплайна с нуля:** положите `BankChurners.csv` в `data/raw/BankChurners.csv` и выполните:
    ```bash
    python -m src.preprocessing
    python -m src.train
    python -m src.evaluate --offer-cost 50 --churn-loss 500 --save-rate 0.30
    ```
-4. Запустите дашборд Streamlit:
+4. По желанию установите пакеты для ноутбука и откройте EDA:
    ```bash
-   streamlit run app.py
-   ```
-5. По желанию можно открыть ноутбук с EDA:
-   ```bash
+   pip install -r requirements-dev.txt
    jupyter lab notebooks/01_eda.ipynb
    ```

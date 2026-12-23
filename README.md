@@ -116,7 +116,8 @@ The model also explains individual predictions, so a retention manager can see w
 │   ├── train.py              # Cross-validation and model comparison
 │   └── evaluate.py           # Threshold tuning and SHAP plots
 ├── app.py                    # Interactive Streamlit dashboard
-├── requirements.txt
+├── requirements.txt          # App and training dependencies
+├── requirements-dev.txt      # Extra packages for running the EDA notebook
 ├── .gitignore
 ├── LICENSE
 ├── README.md                 # English documentation
@@ -136,18 +137,18 @@ The model also explains individual predictions, so a retention manager can see w
 
    pip install -r requirements.txt
    ```
-2. Place `BankChurners.csv` into `data/raw/BankChurners.csv`.
-3. Run the pipeline step by step:
+2. **Quick demo (no Kaggle download needed):** launch the Streamlit dashboard right away. If local files in `models/` are missing, the app automatically downloads the pretrained demo artifacts from GitHub Release `v1.0.0` (verified with SHA-256):
+   ```bash
+   streamlit run app.py
+   ```
+3. **Full pipeline from scratch:** place `BankChurners.csv` into `data/raw/BankChurners.csv` and run:
    ```bash
    python -m src.preprocessing
    python -m src.train
    python -m src.evaluate --offer-cost 50 --churn-loss 500 --save-rate 0.30
    ```
-4. Launch the Streamlit app:
+4. Optional — install notebook dependencies and open the EDA notebook:
    ```bash
-   streamlit run app.py
-   ```
-5. Optional — open the EDA notebook:
-   ```bash
+   pip install -r requirements-dev.txt
    jupyter lab notebooks/01_eda.ipynb
    ```
