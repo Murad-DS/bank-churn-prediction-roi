@@ -1,0 +1,46 @@
+# Data and archives
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+*.zip
+
+# Model artifacts
+models/*
+!models/.gitkeep
+*.pkl
+*.joblib
+*.cbm
+*.pt
+*.onnx
+*.bin
+*.h5
+*.safetensors
+catboost_info/
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python / Jupyter / environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+
+# Logs, IDE, and OS
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
